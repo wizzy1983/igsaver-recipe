@@ -1,0 +1,22 @@
+{
+ "format": 1,
+ "version": 2026121101,
+ "minApp": 4,
+ "note": "First published recipe (2026-12-11): the same rules as built into app 0.3.",
+ "home": "https://www.instagram.com/",
+ "page": "robots.txt",
+ "paths": {
+  "info": "/api/v1/media/{mediaId}/info/",
+  "story": "/stories/{user}/",
+  "highlight": "/stories/highlights/{id}/"
+ },
+ "keys": {
+  "story": "xdt_api__v1__feed__reels_media",
+  "highlight": "xdt_api__v1__feed__reels_media__connection"
+ },
+ "scripts": {
+  "info": "(function(){\n  var id={{id}};\n  function done(s,u,c,w,b){ IGSaverBridge.onResult(id,s,u,c,w,b); }\n  try {\n    // Leave out the 'wd' (window size) cookie: it can cap photo size (ig-method research s2.2).\n    var gone='wd=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';\n    document.cookie=gone; document.cookie=gone+'; domain=.instagram.com'; document.cookie=gone+'; domain=www.instagram.com';\n    var m=document.cookie.match(/(?:^|;\\s*)csrftoken=([^;]+)/);\n    var csrf=m?decodeURIComponent(m[1]):'';\n    fetch({{path}},{method:'GET',credentials:'include',redirect:'follow',referrer:{{referrer}},\n      headers:{'X-IG-App-ID':'936619743392459','X-ASBD-ID':'359341','X-CSRFToken':csrf,\n               'X-IG-WWW-Claim':{{claim}},'X-Requested-With':'XMLHttpRequest',\n               'X-IG-Max-Touch-Points':'0','Accept':'*/*'}})\n    .then(function(r){ return r.text().then(function(t){\n      done(r.status, r.url, r.headers.get('content-type')||'', r.headers.get('x-ig-set-www-claim')||'', t); }); })\n    .catch(function(e){ done(-1,'','','',String(e)); });\n  } catch(e) { done(-1,'','','',String(e)); }\n})();",
+  "reel": "(function(){\n  var id={{id}}, KEY={{key}}, HL={{hl}};\n  function done(s,u,c,b){ IGSaverBridge.onResult(id,s,u,c,'',b); }\n  function find(o,d){\n    if(!o||typeof o!=='object'||d>80) return null;\n    if(Object.prototype.hasOwnProperty.call(o,KEY)) return o[KEY];\n    for(var k in o){ var v=find(o[k],d+1); if(v) return v; }\n    return null;\n  }\n  try {\n    fetch({{path}},{method:'GET',credentials:'include',redirect:'follow',\n      headers:{'Accept':'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'}})\n    .then(function(r){ return r.text().then(function(t){\n      var out={found:false, loggedOut:/class=\"[^\"]*not-logged-in/.test(t.substring(0,4000))};\n      try {\n        var ss=new DOMParser().parseFromString(t,'text/html').querySelectorAll('script[type=\"application/json\"][data-sjs]');\n        for(var i=0;i<ss.length&&!out.found;i++){\n          var txt=ss[i].textContent;\n          if(txt.indexOf(KEY)<0) continue;\n          var hit=find(JSON.parse(txt),0);\n          var reel=!hit?null:(HL?(hit.edges&&hit.edges[0]&&hit.edges[0].node):(hit.reels_media&&hit.reels_media[0]));\n          if(reel&&reel.items&&reel.items.length){ out.found=true; out.reel=reel; }\n        }\n      } catch(e) { out.error=String(e); }\n      done(r.status, r.url, r.headers.get('content-type')||'', JSON.stringify(out)); }); })\n    .catch(function(e){ done(-1,'','',String(e)); });\n  } catch(e) { done(-1,'','',String(e)); }\n})();",
+  "share": "(function(){\n  var id={{id}};\n  function done(s,u,c,b){ IGSaverBridge.onResult(id,s,u,c,'',b); }\n  try {\n    fetch({{path}},{method:'GET',credentials:'include',redirect:'follow'})\n    .then(function(r){ return r.text().then(function(t){\n      done(r.status, r.url, r.headers.get('content-type')||'', t.substring(0,400000)); }); })\n    .catch(function(e){ done(-1,'','',String(e)); });\n  } catch(e) { done(-1,'','',String(e)); }\n})();"
+ }
+}
